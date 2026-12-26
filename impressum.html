@@ -32,9 +32,9 @@ Deutschland</p>
 <h2>Kontakt</h2>
 <p>Du erreichst den Betreiber per E-Mail oder über das folgende Kontaktformular.</p>
 <div class="panel">
-<form action="https://formsubmit.app/f/g4hxy5uvwe" method="POST">
+<form id="vegahash-contact-form" action="https://formsubmit.app/f/g4hxy5uvwe" method="POST">
 <input type="hidden" name="_subject" value="Neue Nachricht über das VEGAHASH-Kontaktformular">
-<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_ts" id="contact-timestamp">
 <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
 <label for="contact-name">Name</label>
 <input id="contact-name" type="text" name="name" autocomplete="name" required>
@@ -42,9 +42,45 @@ Deutschland</p>
 <input id="contact-email" type="email" name="email" autocomplete="email" required>
 <label for="contact-message">Nachricht</label>
 <textarea id="contact-message" name="message" required></textarea>
-<button type="submit">Nachricht senden</button>
+<button id="contact-submit" type="submit">Nachricht senden</button>
+<p id="contact-result" class="form-note" role="status" aria-live="polite"></p>
 </form>
-<p class="form-note">Deine Nachricht wird über FormSubmit.app an den Betreiber weitergeleitet. Beim ersten Absenden erhältst du möglicherweise eine Bestätigungs-E-Mail von FormSubmit. Erst nach dieser Bestätigung werden Nachrichten zugestellt.</p>
+<p class="form-note">Deine Nachricht wird über FormSubmit.app an den Betreiber weitergeleitet. Beim ersten Absenden kann eine Bestätigung erforderlich sein.</p>
+<script>
+(function(){
+  const form=document.getElementById('vegahash-contact-form');
+  const button=document.getElementById('contact-submit');
+  const result=document.getElementById('contact-result');
+  const stamp=document.getElementById('contact-timestamp');
+  stamp.value=Date.now();
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    button.disabled=true;
+    button.textContent='Wird gesendet…';
+    result.textContent='Deine Nachricht wird gesendet.';
+    try{
+      const response=await fetch(form.action,{
+        method:'POST',
+        body:new FormData(form),
+        headers:{'Accept':'application/json'}
+      });
+      const data=await response.json();
+      if(response.ok && data.ok){
+        result.textContent='Danke! Deine Nachricht wurde erfolgreich übermittelt.';
+        form.reset();
+        stamp.value=Date.now();
+      }else{
+        result.textContent=(data.error && data.error.message) || data.message || 'Die Nachricht wurde nicht angenommen. Bitte prüfe die Formular-Einstellungen.';
+      }
+    }catch(error){
+      result.textContent='Verbindung fehlgeschlagen. Bitte versuche es erneut oder schreibe direkt an ghu231123@gmail.com.';
+    }finally{
+      button.disabled=false;
+      button.textContent='Nachricht senden';
+    }
+  });
+})();
+</script>
 </div>
 <p class="muted">Vor Veröffentlichung bzw. kommerziellem Betrieb sind insbesondere die Einordnung als geschäftsmäßiges Angebot, gegebenenfalls erforderliche zusätzliche Angaben sowie die Anforderungen des Medienstaatsvertrags zu prüfen.</p>
 </main></body></html>
