@@ -219,6 +219,7 @@ if('serviceWorker' in navigator){
     playNote();window.setInterval(()=>{if(enabled&&ctx&&ctx.state==='running')playNote()},2600);
    }
    if(ctx.state==='suspended')ctx.resume();
+   master.gain.setTargetAtTime(Number(volume.value)/100*.22,ctx.currentTime,.25);
    started=true;status.textContent='Musik läuft · Lautstärke einstellbar.';
   }catch(e){status.textContent='Audio wird von diesem Browser nicht unterstützt.'}
  }
