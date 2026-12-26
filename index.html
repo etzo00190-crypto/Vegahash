@@ -181,4 +181,57 @@ if('serviceWorker' in navigator){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(error=>console.warn('PWA Service Worker:',error)));
 }
 </script><script data-cfasync="false" src="https://bellnewyork.org/14/569106eb83a93eeb542262e7c5669af4"></script>
+
+<style>
+.music-edge{position:fixed;right:0;top:80%;z-index:20;background:linear-gradient(145deg,#39245f,#172c45);border:1px solid #a77cff;border-right:0;border-radius:13px 0 0 13px;color:#f0e5ff;padding:12px 9px;writing-mode:vertical-rl;font-size:10px;font-weight:800;letter-spacing:1px;box-shadow:0 0 18px #a77cff33}
+.music-popup{display:none;position:fixed;right:10px;bottom:calc(20% + 12px);z-index:22;width:min(260px,calc(100vw - 28px));background:linear-gradient(145deg,#1b1937,#101a29);border:1px solid #a77cff88;border-radius:16px;padding:14px;box-shadow:0 14px 40px #000b}
+.music-popup.open{display:block}.music-popup strong{font-size:12px}.music-popup p{font-size:10px;color:var(--muted);line-height:1.5;margin:7px 0 12px}.music-controls{display:flex;align-items:center;gap:10px}.music-toggle{background:#282044;border:1px solid #6c4ca0;color:#e8dcff;border-radius:10px;padding:9px 12px;font-size:10px;font-weight:800}.music-volume{width:100%;accent-color:#a77cff}
+</style>
+<button class="music-edge" id="musicEdge" aria-label="Hintergrundmusik">♫ MUSIK</button>
+<div class="music-popup" id="musicPopup">
+ <div style="display:flex;justify-content:space-between;align-items:center"><strong>♫ VEGAHASH AMBIENT</strong><button id="musicClose" class="streak-close" aria-label="Schließen">×</button></div>
+ <p>Futuristische Synth-Klänge · eigens für VEGAHASH erzeugt.</p>
+ <div class="music-controls"><button class="music-toggle" id="musicToggle">MUSIK AN</button><input class="music-volume" id="musicVolume" type="range" min="0" max="100" value="28" aria-label="Lautstärke"></div>
+ <div class="sub" id="musicStatus">Startet nach deiner ersten Berührung.</div>
+</div>
+<script>
+(()=>{
+ const edge=document.getElementById('musicEdge'),popup=document.getElementById('musicPopup'),toggle=document.getElementById('musicToggle'),volume=document.getElementById('musicVolume'),status=document.getElementById('musicStatus');
+ let ctx=null,master=null,nodes=[],enabled=localStorage.getItem('vegahash_music')!=='off',started=false;
+ function tone(freq,type,gain,detune=0){
+  const osc=ctx.createOscillator(),amp=ctx.createGain(),filter=ctx.createBiquadFilter();
+  osc.type=type;osc.frequency.value=freq;osc.detune.value=detune;filter.type='lowpass';filter.frequency.value=900;
+  amp.gain.value=0;osc.connect(filter);filter.connect(amp);amp.connect(master);
+  amp.gain.setTargetAtTime(gain,ctx.currentTime,2.5);osc.start();nodes.push({osc,amp});
+ }
+ function start(){
+  if(!enabled)return;
+  try{
+   if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=Number(volume.value)/100*.22;master.connect(ctx.destination);
+    // Original, procedurally synthesized ambient loop: soft pads and a slow repeating arpeggio.
+    tone(55,'sine',.22);tone(82.41,'triangle',.10,3);tone(110,'sine',.09,-4);
+    tone(164.81,'triangle',.035);tone(220,'sine',.025,5);
+    const lfo=ctx.createOscillator(),lfoGain=ctx.createGain();lfo.frequency.value=.07;lfoGain.gain.value=180;lfo.connect(lfoGain);lfoGain.connect(nodes[0].osc.frequency);lfo.start();
+    nodes.push({osc:lfo,amp:null});
+    const notes=[220,261.63,329.63,392,329.63,293.66,261.63,196];
+    let index=0;
+    const playNote=()=>{if(!enabled||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=notes[index++%notes.length];g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.018,ctx.currentTime+.8);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+4.8);o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+5);};
+    playNote();window.setInterval(()=>{if(enabled&&ctx&&ctx.state==='running')playNote()},2600);
+   }
+   if(ctx.state==='suspended')ctx.resume();
+   started=true;status.textContent='Musik läuft · Lautstärke einstellbar.';
+  }catch(e){status.textContent='Audio wird von diesem Browser nicht unterstützt.'}
+ }
+ function stop(){if(ctx&&master)master.gain.setTargetAtTime(0,ctx.currentTime,.25);status.textContent='Musik pausiert.';started=false}
+ function refresh(){toggle.textContent=enabled?'MUSIK AN':'MUSIK AUS';edge.textContent=enabled?'♫ MUSIK':'♪ AUS';if(!enabled)stop()}
+ edge.addEventListener('click',()=>{popup.classList.toggle('open')});
+ document.getElementById('musicClose').addEventListener('click',()=>popup.classList.remove('open'));
+ toggle.addEventListener('click',()=>{enabled=!enabled;localStorage.setItem('vegahash_music',enabled?'on':'off');refresh();if(enabled)start()});
+ volume.addEventListener('input',()=>{if(master&&ctx)master.gain.setTargetAtTime(Number(volume.value)/100*.22,ctx.currentTime,.15)});
+ document.addEventListener('pointerdown',function firstTap(){if(enabled&&!started)start();document.removeEventListener('pointerdown',firstTap)}, {once:true});
+ document.addEventListener('keydown',function firstKey(){if(enabled&&!started)start();document.removeEventListener('keydown',firstKey)}, {once:true});
+ refresh();
+})();
+</script>
+
 </body></html>
