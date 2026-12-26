@@ -60,3 +60,9 @@ Offizielle Informationen:
 - [Ziel-API-Level](https://support.google.com/googleplay/android-developer/answer/11926878?hl=de)
 - [Testanforderungen für neue persönliche Konten](https://support.google.com/googleplay/android-developer/answer/14151465)
 - [Play-Console-Registrierung](https://support.google.com/googleplay/android-developer/answer/6112435)
+
+## Hosting-Hinweis für Digital Asset Links
+
+Die aktuelle GitHub-Pages-Adresse ist eine Projektseite unter `https://etzo00190-crypto.github.io/Vegahash/`. Digital Asset Links müssen jedoch unter dem Origin-Pfad `https://etzo00190-crypto.github.io/.well-known/assetlinks.json` erreichbar sein. Eine Datei im Projektordner `Vegahash/.well-known/` wäre nur unter `/Vegahash/.well-known/` erreichbar und reicht für die Origin-Verifizierung nicht aus.
+
+Vor dem TWA-Release muss deshalb eine Lösung gewählt werden: eine eigene Domain bzw. ein Hosting, das den Root-Pfad `/.well-known/` bereitstellen kann, oder eine GitHub-Pages-Root-Site unter dem Account-Origin. Erst danach wird die endgültige TWA-Konfiguration erstellt.
