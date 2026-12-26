@@ -63,7 +63,7 @@ async function loadDailyMissions(){
    const buttonText=claimed?'ABGEHOLT':'BELOHNUNG ABHOLEN';
    return '<div class="mission-item"><div class="mission-top"><div><div class="mission-name">'+d.name+'</div><div class="mission-desc">'+d.description+'</div></div><div class="mission-reward">+'+d.reward+'</div></div><div class="mission-track"><div class="mission-fill" style="width:'+pct+'%"></div></div><div class="mission-foot"><span>'+progressText+'</span><button class="mission-claim" data-mission="'+m.mission_id+'" '+(claimed||progress<target?'disabled':'')+'>'+buttonText+'</button></div></div>';
   }).join('')||'<div class="empty">Heute sind keine Missionen verfügbar.</div>';
- }catch(e){box.innerHTML='<div class="empty">Missionen konnten nicht geladen werden: '+String(e.message||e)+'</div>'}
+ }catch(e){box.innerHTML='<div class="empty">Missionen konnten nicht geladen werden: '+escapeChat(String(e.message||e))+'</div>'}
 }
 $('dailyMissionsList').addEventListener('click',async e=>{
  const button=e.target.closest('[data-mission]');if(!button||button.disabled)return;
