@@ -32,10 +32,11 @@ Deutschland</p>
 <h2>Kontakt</h2>
 <p>Du erreichst den Betreiber per E-Mail oder über das folgende Kontaktformular.</p>
 <div class="panel">
-<form id="vegahash-contact-form" action="https://formsubmit.app/f/g4hxy5uvwe" method="POST">
-<input type="hidden" name="_subject" value="Neue Nachricht über das VEGAHASH-Kontaktformular">
-<input type="hidden" name="_ts" id="contact-timestamp">
-<input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+<form id="vegahash-contact-form" action="https://api.web3forms.com/submit" method="POST">
+<input type="hidden" name="access_key" value="e8ff4e0a-ed5f-4f4f-bfa8-d0271b8dd0f0">
+<input type="hidden" name="subject" value="Neue Nachricht über das VEGAHASH-Kontaktformular">
+<input type="hidden" name="from_name" value="VEGAHASH Kontaktformular">
+<input type="checkbox" name="botcheck" class="hidden" style="display:none">
 <label for="contact-name">Name</label>
 <input id="contact-name" type="text" name="name" autocomplete="name" required>
 <label for="contact-email">E-Mail-Adresse</label>
@@ -45,32 +46,29 @@ Deutschland</p>
 <button id="contact-submit" type="submit">Nachricht senden</button>
 <p id="contact-result" class="form-note" role="status" aria-live="polite"></p>
 </form>
-<p class="form-note">Deine Nachricht wird über FormSubmit.app an den Betreiber weitergeleitet. Beim ersten Absenden kann eine Bestätigung erforderlich sein.</p>
+<p class="form-note">Deine Nachricht wird sicher über Web3Forms an den Betreiber weitergeleitet.</p>
 <script>
 (function(){
   const form=document.getElementById('vegahash-contact-form');
   const button=document.getElementById('contact-submit');
   const result=document.getElementById('contact-result');
-  const stamp=document.getElementById('contact-timestamp');
-  stamp.value=Date.now();
   form.addEventListener('submit',async function(event){
     event.preventDefault();
     button.disabled=true;
     button.textContent='Wird gesendet…';
     result.textContent='Deine Nachricht wird gesendet.';
     try{
-      const response=await fetch(form.action,{
+      const response=await fetch('https://api.web3forms.com/submit',{
         method:'POST',
         body:new FormData(form),
         headers:{'Accept':'application/json'}
       });
       const data=await response.json();
-      if(response.ok && data.ok){
+      if(response.ok && data.success){
         result.textContent='Danke! Deine Nachricht wurde erfolgreich übermittelt.';
         form.reset();
-        stamp.value=Date.now();
       }else{
-        result.textContent=(data.error && data.error.message) || data.message || 'Die Nachricht wurde nicht angenommen. Bitte prüfe die Formular-Einstellungen.';
+        result.textContent=data.message || 'Die Nachricht wurde nicht angenommen. Bitte prüfe den Access Key und die Website-Freigabe.';
       }
     }catch(error){
       result.textContent='Verbindung fehlgeschlagen. Bitte versuche es erneut oder schreibe direkt an ghu231123@gmail.com.';
