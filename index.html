@@ -196,59 +196,6 @@ button:active{transform:scale(.97)}
 .game-success{animation:successPop .42s ease-out}
 @media(prefers-reduced-motion:reduce){.orb.running .orb-icon,.game-success{animation:none!important}}
 </style>
-<button class="music-edge" id="musicEdge" aria-label="Hintergrundmusik">♫ MUSIK</button>
-<div class="music-popup" id="musicPopup">
- <div style="display:flex;justify-content:space-between;align-items:center"><strong>♫ VEGAHASH AMBIENT</strong><button id="musicClose" class="streak-close" aria-label="Schließen">×</button></div>
- <p>Futuristische Synth-Klänge · eigens für VEGAHASH erzeugt.</p>
- <div class="music-controls"><button class="music-toggle" id="musicToggle">MUSIK AN</button><input class="music-volume" id="musicVolume" type="range" min="0" max="100" value="28" aria-label="Lautstärke"></div>
- <div class="sub" id="musicStatus">Startet nach deiner ersten Berührung.</div>
-</div>
-<script>
-(()=>{
- const edge=document.getElementById('musicEdge'),popup=document.getElementById('musicPopup'),toggle=document.getElementById('musicToggle'),volume=document.getElementById('musicVolume'),status=document.getElementById('musicStatus');
- let ctx=null,master=null,enabled=localStorage.getItem('vegahash_music')!=='off',started=false,timer=null,step=0,chordIndex=0;
- const chords=[[220,261.63,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,329.63]];
- const melody=[523.25,659.25,587.33,783.99,659.25,587.33,493.88,587.33,523.25,659.25,783.99,659.25];
- function note(freq,when,duration,level){
-  const o=ctx.createOscillator(),g=ctx.createGain(),filter=ctx.createBiquadFilter();
-  o.type='sine';o.frequency.setValueAtTime(freq,when);filter.type='lowpass';filter.frequency.value=1800;
-  g.gain.setValueAtTime(.0001,when);g.gain.linearRampToValueAtTime(level,when+.35);g.gain.setTargetAtTime(.0001,when+duration-.5,.35);
-  o.connect(filter);filter.connect(g);g.connect(master);o.start(when);o.stop(when+duration);
- }
- function playStep(){
-  if(!enabled||!ctx||ctx.state!=='running')return;
-  const now=ctx.currentTime;
-  note(melody[step%melody.length],now,2.4,.075);
-  if(step%4===0){
-   chordIndex=(chordIndex+1)%chords.length;
-   chords[chordIndex].forEach((freq,i)=>note(freq,now,5.8,.025));
-  }
-  step++;
- }
- async function start(){
-  if(!enabled)return;
-  try{
-   if(!ctx){
-    ctx=new (window.AudioContext||window.webkitAudioContext)();
-    master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
-    chords[0].forEach(freq=>note(freq,ctx.currentTime,6,.022));
-   }
-   if(ctx.state==='suspended')await ctx.resume();
-   master.gain.setTargetAtTime(Number(volume.value)/100*.34,ctx.currentTime,.5);
-   if(!timer){playStep();timer=window.setInterval(playStep,1800);}
-   started=true;status.textContent='Ambient-Musik läuft · Lautstärke einstellbar.';
-  }catch(e){status.textContent='Audio konnte nicht gestartet werden.'}
- }
- function stop(){if(ctx&&master)master.gain.setTargetAtTime(0,ctx.currentTime,.2);status.textContent='Musik pausiert.';started=false}
- function refresh(){toggle.textContent=enabled?'MUSIK AN':'MUSIK AUS';edge.textContent=enabled?'♫ MUSIK':'♪ AUS';if(!enabled)stop()}
- edge.addEventListener('click',()=>popup.classList.toggle('open'));
- document.getElementById('musicClose').addEventListener('click',()=>popup.classList.remove('open'));
- toggle.addEventListener('click',()=>{enabled=!enabled;localStorage.setItem('vegahash_music',enabled?'on':'off');refresh();if(enabled)start()});
- volume.addEventListener('input',()=>{if(master&&ctx)master.gain.setTargetAtTime(Number(volume.value)/100*.34,ctx.currentTime,.15)});
- document.addEventListener('pointerdown',function firstTap(){if(enabled&&!started)start();},{once:true});
- document.addEventListener('keydown',function firstKey(){if(enabled&&!started)start();},{once:true});
- refresh();
-})();
-</script>
+
 
 </body></html>
