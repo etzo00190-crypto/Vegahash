@@ -8,6 +8,8 @@
 <style>
 :root{color-scheme:dark;--bg:#090817;--panel:#17152f;--line:#393052;--text:#f7f5ff;--muted:#b9b3cf;--cyan:#39e6dc}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}.wrap{max-width:820px;margin:auto;padding:28px 20px 60px}h1{color:var(--cyan);font-size:28px}h2{font-size:19px;margin-top:30px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}.muted{color:var(--muted)}a{color:var(--cyan)}.draft{border:1px solid #d99b42;background:#332713;color:#ffe0a6;border-radius:12px;padding:14px}
+
+input,textarea{width:100%;margin:6px 0 16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#100e22;color:var(--text);font:inherit}textarea{min-height:130px;resize:vertical}button{border:0;border-radius:10px;padding:12px 18px;background:var(--cyan);color:#071414;font-weight:700;font:inherit;cursor:pointer}.form-note{font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body><main class="wrap">
@@ -28,6 +30,21 @@ Deutschland</p>
 <h2>Verantwortlich für den Inhalt</h2>
 <p>Dennis Manjc, Anschrift wie oben.</p>
 <h2>Kontakt</h2>
-<p>Bei Fragen zum Angebot erreichst du den Betreiber per E-Mail unter <a href="mailto:ghu231123@gmail.com">ghu231123@gmail.com</a>.</p>
+<p>Du erreichst den Betreiber per E-Mail oder über das folgende Kontaktformular.</p>
+<div class="panel">
+<form action="https://formsubmit.co/ghu231123@gmail.com" method="POST">
+<input type="hidden" name="_subject" value="Neue Nachricht über das VEGAHASH-Kontaktformular">
+<input type="hidden" name="_template" value="table">
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<label for="contact-name">Name</label>
+<input id="contact-name" type="text" name="name" autocomplete="name" required>
+<label for="contact-email">E-Mail-Adresse</label>
+<input id="contact-email" type="email" name="email" autocomplete="email" required>
+<label for="contact-message">Nachricht</label>
+<textarea id="contact-message" name="message" required></textarea>
+<button type="submit">Nachricht senden</button>
+</form>
+<p class="form-note">Beim Absenden werden deine Angaben zur Weiterleitung der Nachricht über FormSubmit verarbeitet. Bitte sende keine sensiblen Daten.</p>
+</div>
 <p class="muted">Vor Veröffentlichung bzw. kommerziellem Betrieb sind insbesondere die Einordnung als geschäftsmäßiges Angebot, gegebenenfalls erforderliche zusätzliche Angaben sowie die Anforderungen des Medienstaatsvertrags zu prüfen.</p>
 </main></body></html>
