@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "VEGAHASH – Virtual Mining",
+  "short_name": "VEGAHASH",
+  "description": "Ein kostenloses virtuelles Crypto-Mining-Spiel.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090817",
+  "theme_color": "#090817",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
